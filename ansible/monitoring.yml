@@ -1,0 +1,57 @@
+---
+- hosts: monitoring
+  become: yes
+
+  tasks:
+
+    - name: Update packages
+      apt:
+        update_cache: yes
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Disable swap
+      shell: swapoff -a
+
+    - name: Remove swap from fstab
+      replace:
+        path: /etc/fstab
+        regexp: '^([^#].*\sswap\s.*)$'
+        replace: '# \1'
+
+    - name: Check Prometheus container
+      shell: docker ps -a --format "{{'{{'}}.Names{{'}}'}}" | grep -w prometheus
+      register: prometheus_exists
+      ignore_errors: yes
+
+    - name: Run Prometheus
+      shell: docker run -d --name prometheus -p 9090:9090 --restart unless-stopped prom/prometheus
+      when: prometheus_exists.rc != 0
+
+    - name: Check Grafana container
+      shell: docker ps -a --format "{{'{{'}}.Names{{'}}'}}" | grep -w grafana
+      register: grafana_exists
+      ignore_errors: yes
+
+    - name: Run Grafana
+      shell: docker run -d --name grafana -p 3000:3000 --restart unless-stopped grafana/grafana
+      when: grafana_exists.rc != 0
+
+    - name: Check Node exporter container
+      shell: docker ps -a --format "{{'{{'}}.Names{{'}}'}}" | grep -w node-exporter
+      register: node_exporter_exists
+      ignore_errors: yes
+
+    - name: Run Node Exporter
+      shell: docker run -d --name node-exporter --restart unless-stopped --net=host prom/node-exporter
+      when: node_exporter_exists.rc != 0
+...

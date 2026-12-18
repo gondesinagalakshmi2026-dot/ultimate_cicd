@@ -1,0 +1,57 @@
+---
+- hosts: k8s_worker
+  become: yes
+
+  tasks:
+
+    - name: Update packages
+      apt:
+        update_cache: yes
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Start Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Install Dependencies
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+        state: present
+
+    - name: Disable swap
+      shell: swapoff -a
+
+    - name: Remove swap from fstab
+      replace:
+        path: /etc/fstab
+        regexp: '^([^#].*\sswap\s.*)$'
+        replace: '# \1'
+
+    - name: Get join command from master
+      shell: cat /tmp/join-command.sh
+      delegate_to: "{{ groups['k8s_master'][0] }}"
+      register: join_cmd
+
+    - name: Join worker to cluster
+      shell: "{{ join_cmd.stdout }}"
+      args:
+        creates: /etc/kubernetes/kubelet.conf
+
+    - name: Run Node Exporter
+      shell: |
+        docker run -d \
+        --name node-exporter \
+        --restart unless-stopped \
+        --net=host \
+        prom/node-exporter
+      ignore_errors: yes
+...

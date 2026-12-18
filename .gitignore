@@ -1,0 +1,50 @@
+# Terraform state files
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Terraform cache
+**/.terraform/
+.terraform.lock.hcl
+
+# Terraform variables containing secrets
+*.tfvars
+*.tfvars.json
+
+# AWS SSH private keys
+cicd-key
+*.pem
+*.key
+
+# Ansible-generated inventory
+ansible/inventory.ini
+
+# Environment files
+.env
+.env.*
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local credentials
+credentials.json
+secrets.yml
+
+# Vim temporary files
+*.swp
+*.swo
+*.swn
+*~
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# SSH private key
+cicd-key
+
+# Generated Ansible inventory
+ansible/inventory.ini

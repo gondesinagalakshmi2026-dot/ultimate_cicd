@@ -1,0 +1,25 @@
+---
+- hosts:
+   - k8s_master
+   - worker
+
+  become: yes
+
+  tasks:
+
+    - name: Install kubernetes packages
+      apt:
+        name:
+          - kubeadm
+          - kubelet
+          - kubectl
+
+    - name: Hold packages
+      shell: apt-mark hold kubeadm kubelet kubectl
+
+    - name: Enable kubelet
+      service:
+         name: kubelet
+         enabled: yes
+
+...
